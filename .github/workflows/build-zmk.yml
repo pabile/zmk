@@ -34,7 +34,8 @@ jobs:
       - name: Setup Zephyr & west
         uses: zephyrproject-rtos/action-zephyr-setup@v1
         with:
-          app-path: app
+          base-path: workspace
+          app-path: zmk/app
           toolchains: arm-zephyr-eabi
 
       - name: Ensure west workspace & modules are synced
