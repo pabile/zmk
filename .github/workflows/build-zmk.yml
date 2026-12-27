@@ -1,0 +1,48 @@
+name: Build ZMK Firmware
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - board: nice_nano_v2
+            shield: settings_reset
+            artifact: settings_reset-nice_nano_v2
+          # Replace/add your actual board + shield/overlay targets here
+
+    steps:
+      - name: Checkout ZMK fork
+        uses: actions/checkout@v4
+        with:
+          path: zmk
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Zephyr & west
+        uses: zephyrproject-rtos/action-zephyr-setup@v1
+        with:
+          app-path: zmk/app
+          toolchains: arm-zephyr-eabi
+
+      - name: Build firmware
+        run: |
+          cd zmk/app
+          west build -p always -b ${{ matrix.board }} -- \
+            -DSHIELD=${{ matrix.shield }}
+
+      - name: Upload UF2 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: zmk/app/build/zephyr/zmk.uf2
+          retention-days: 14
